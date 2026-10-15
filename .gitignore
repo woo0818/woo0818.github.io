@@ -1,5 +1,6 @@
 # Claude Code
 .claude/
+stanford/
 .claude.json
 CLAUDE.md
 CLAUDE.local.md
