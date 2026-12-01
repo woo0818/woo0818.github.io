@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physics-Based Parkour on Arbitrary Terrain from Limited Skill Data</title>
+<meta name="description" content="Physics-based parkour on arbitrary terrain from limited skill data: new skill data synthesized from a few captured clips and performed in physics.">
+<meta property="og:title" content="Physics-Based Parkour on Arbitrary Terrain from Limited Skill Data">
+<meta property="og:image" content="videos/f_teaser.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+/* Layout: academic project page in one 1040px column. Serif display + serif body, Plex Sans for labels and captions.
+   Input section sits on a grey band (grey = captured data), output sections on white with green labels (green = physics). */
+:root {
+  --bg: #ffffff;
+  --ink: #17191c;
+  --muted: #5a6069;
+  --rule: #e3e5e8;
+  --band: #f4f5f7;
+  --input: #6b7280;
+  --output: #17885a;
+  --link: #1f5fbf;
+  --video-bg: #eef0f2;
+  color-scheme: light;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--serif); font-size: 18px; line-height: 1.65; }
+a { color: var(--link); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0; }
+header { padding-block: 72px 36px; text-align: center; }
+h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 4.6vw, 48px); line-height: 1.12; letter-spacing: -.01em; margin: 0 auto 20px; max-width: 900px; text-wrap: balance; }
+.authors { font-family: var(--sans); font-size: 18px; margin: 0; }
+.affil { font-family: var(--sans); color: var(--muted); font-size: 15px; margin: 2px 0 0; }
+.toc { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 26px; font-family: var(--sans); font-size: 14.5px; margin-top: 26px; }
+.toc a { text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 2px; }
+.toc a:hover { border-color: var(--ink); }
+.toc .k { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; margin-right: 7px; }
+.toc .k.in { color: var(--input); } .toc .k.out { color: var(--output); }
+.teaser video { width: 100%; max-width: 100%; display: block; aspect-ratio: 16/9; background: var(--video-bg); border-radius: 8px; }
+.teaser p { font-size: 16.5px; color: var(--muted); margin: 14px auto 0; max-width: 780px; text-align: center; text-wrap: pretty; }
+section { padding-block: 72px 8px; }
+section.band { background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); padding-block: 64px 56px; margin-top: 72px; }
+section.band + section { padding-top: 64px; }
+.eyebrow { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 6px; }
+.eyebrow.in { color: var(--input); } .eyebrow.out { color: var(--output); }
+h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(26px, 3vw, 32px); line-height: 1.2; letter-spacing: -.005em; margin: 0 0 14px; text-wrap: balance; }
+.prose { max-width: 720px; }
+.prose p { margin: 0 0 14px; text-wrap: pretty; }
+.prose strong, .teaser strong { font-weight: 600; color: var(--ink); }
+.grid { display: grid; gap: 30px 24px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin-top: 28px; }
+.grid.two { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
+@media (max-width: 460px) { .grid, .grid.two { grid-template-columns: 1fr; } }
+figure { margin: 0; min-width: 0; }
+figure video { width: 100%; max-width: 100%; display: block; aspect-ratio: 16/9; background: var(--video-bg); border-radius: 8px; object-fit: cover; }
+figcaption { font-size: 15.5px; line-height: 1.5; margin-top: 10px; color: var(--muted); }
+figcaption b { display: block; font-family: var(--sans); color: var(--ink); font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+.src { display: block; font-family: var(--sans); font-size: 13px; margin-top: 4px; color: var(--input); }
+.overview { margin: 30px 0 0; overflow-x: auto; }
+.overview svg { display: block; width: 100%; min-width: 720px; height: auto; }
+.dl { display: inline-block; margin-left: 6px; font-family: var(--sans); font-size: 12.5px; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+footer { color: var(--muted); font-family: var(--sans); font-size: 13.5px; line-height: 1.55; padding-block: 36px 64px; border-top: 1px solid var(--rule); margin-top: 72px; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+@media (max-width: 600px) { header { padding-block: 48px 28px; } section { padding-block: 52px 4px; } section.band { padding-block: 48px 40px; margin-top: 52px; } }
+</style>
+</head>
+<body>
+
+
+
+<div class="wrap">
+<header>
+  <h1>Physics-Based Parkour on Arbitrary Terrain from Limited Skill Data</h1>
+  <p class="authors">Inwoo Hwang</p>
+  <p class="affil">Seoul National University</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#input"><span class="k in">Input</span>Limited skill data</a>
+    <a href="#new"><span class="k out">Output</span>New skill data</a>
+    <a href="#terrain"><span class="k out">Output</span>Parkour on new terrain</a>
+  </nav>
+</header>
+
+<div class="teaser">
+  <video src="videos/f_teaser.mp4" poster="videos/f_teaser.jpg" autoplay muted loop playsinline preload="auto" aria-label="The character reaches a goal on an unseen parkour course, with contacts and contact forces drawn"></video>
+  <p>The only command is a <strong>goal position</strong> on a course the character has <strong>never seen</strong>. It runs, climbs a wall, jumps a gap, drops onto a lower wall and finishes with a spin vault. Orange spheres mark <strong>body parts in contact</strong>, and red arrows show the <strong>contact forces</strong> measured in the simulator.</p>
+</div>
+
+<section id="motivation">
+  <h2>Motivation</h2>
+  <div class="prose">
+    <p>Simulated characters that move through cluttered terrain usually learn from <strong>large motion-capture datasets</strong>. For parkour that kind of data <strong>barely exists</strong>. There are <strong>a few clips per skill</strong> at most, and almost none of the <strong>transitions between skills</strong>.</p>
+    <p>We turn <strong>a small set of skill clips</strong> into <strong>new skill data</strong>: new terrain, new combinations of skills, and sequences that go from one move to the next <strong>in the air without landing</strong>. A <strong>centroidal contact optimization</strong> makes each new motion's <strong>contact forces and whole-body momentum agree</strong>, and an <strong>RL tracker</strong> learns to perform it <strong>in physics</strong>. The tracker then drives a character across <strong>terrain it has never seen</strong>.</p>
+  </div>
+  <div class="overview" role="img" aria-label="Pipeline: input limited skill data, synthesize and correct, RL tracker in physics, output new skill data and parkour on new terrain.">
+    <svg viewBox="0 0 960 230" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+      <style>
+        .b { fill: var(--bg); stroke: #9aa0a8; stroke-width: 1.1; }
+        .bi { fill: #f4f5f7; stroke: #6b7280; stroke-width: 1.1; }
+        .bo { fill: #eef7f2; stroke: #17885a; stroke-width: 1.2; }
+        .h { font: 600 15px var(--sans); fill: var(--ink); }
+        .t { font: 400 13.5px var(--sans); fill: var(--muted); }
+        .l { stroke: var(--muted); stroke-width: 1.3; fill: none; }
+        .loop { stroke: var(--muted); stroke-width: 1.3; fill: none; stroke-dasharray: 5 4; }
+      </style>
+      <rect class="bi" x="8" y="30" width="200" height="140" rx="8"/>
+      <text class="h" x="24" y="58" style="fill:#6b7280">Input</text>
+      <text class="t" x="24" y="86">limited skill data:</text>
+      <text class="t" x="24" y="106">climb, jump, vault,</text>
+      <text class="t" x="24" y="126">stairs</text>
+      <path class="l" d="M208 100 L246 100" marker-end="url(#a)"/>
+      <rect class="b" x="248" y="30" width="210" height="140" rx="8"/>
+      <text class="h" x="264" y="58">Synthesize and correct</text>
+      <text class="t" x="264" y="86">combine clips, retarget,</text>
+      <text class="t" x="264" y="106">ballistic flight between moves</text>
+      <text class="t" x="264" y="140">contact QP: forces and</text>
+      <text class="t" x="264" y="158">momentum consistent</text>
+      <path class="l" d="M458 100 L496 100" marker-end="url(#a)"/>
+      <rect class="b" x="498" y="30" width="200" height="140" rx="8"/>
+      <text class="h" x="514" y="58">RL tracker in physics</text>
+      <text class="t" x="514" y="86">learns every new motion</text>
+      <text class="t" x="514" y="106">in PhysX</text>
+      <text class="t" x="514" y="140">completed motions are</text>
+      <text class="t" x="514" y="158">added back as data</text>
+      <path class="loop" d="M598 170 C598 214 352 214 352 172" marker-end="url(#a)"/>
+      <path class="l" d="M698 100 L736 100" marker-end="url(#a)"/>
+      <rect class="bo" x="738" y="30" width="214" height="140" rx="8"/>
+      <text class="h" x="754" y="58" style="fill:#17885a">Output</text>
+      <text class="t" x="754" y="86">new skill data</text>
+      <text class="t" x="754" y="106">that works in physics</text>
+      <text class="t" x="754" y="140">parkour on terrain</text>
+      <text class="t" x="754" y="158">never seen in training</text>
+    </svg>
+  </div>
+</section>
+
+<section id="input" class="band">
+  <p class="eyebrow in">Input</p>
+  <h2>Limited skill data</h2>
+  <div class="prose">
+    <p>The captured clips the new skills are built from. The <strong>grey</strong> character plays back the <strong>captured motion</strong> on its own terrain, with no physics.</p>
+  </div>
+  <div class="grid two">
+    <figure><video data-src="videos/in_climb.mp4" poster="videos/in_climb.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Climb</b> Up a wall and back down.</figcaption></figure>
+    <figure><video data-src="videos/in_jump.mp4" poster="videos/in_jump.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Jump</b> A run-up and a jump across a gap.</figcaption></figure>
+    <figure><video data-src="videos/in_spinvault.mp4" poster="videos/in_spinvault.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Vault</b> A full turn over a box.</figcaption></figure>
+    <figure><video data-src="videos/in_stairs.mp4" poster="videos/in_stairs.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Stairs</b> A run-up and a short flight of steps.</figcaption></figure>
+  </div>
+</section>
+
+<section id="new">
+  <p class="eyebrow out">Output</p>
+  <h2>New skill data</h2>
+  <div class="prose">
+    <p>New skills <strong>built from the input clips</strong> and performed by the tracker <strong>in physics</strong>. <strong>None of them exist in the captured data</strong>. In the first two, red arrows are the <strong>contact forces</strong> recorded from PhysX, with length proportional to magnitude, and orange spheres mark body parts in contact.</p>
+  </div>
+  <div class="grid two">
+    <figure><video data-src="videos/f_roofcatch.mp4" poster="videos/f_roofcatch.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Climb, jump, catch</b> The feet push on the wall while the hands pull up. After a long jump, the hands alone hold the body on the next wall. <span class="src">From climb and jump.</span></figcaption></figure>
+    <figure><video data-src="videos/f_roofgap.mp4" poster="videos/f_roofgap.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Climb, run, jump the gap</b> Hands pull and feet push to get over the wall, then a run along the roof and a jump to the next one. <span class="src">From climb and jump.</span></figcaption></figure>
+    <figure><video data-src="videos/sk_spincatch.mp4" poster="videos/sk_spincatch.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Spin vault into a wall catch</b> Vaults off a roof, catches a lower wall in flight and climbs it. <span class="src">From vault and climb.</span></figcaption></figure>
+    <figure><video data-src="videos/sk_spinclimb.mp4" poster="videos/sk_spinclimb.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Spin vault, jump, climb</b> Lands from a spin vault, runs on and jumps straight onto a wall to climb it. <span class="src">From vault, jump and climb.</span></figcaption></figure>
+    <figure><video data-src="videos/chain_fullline.mp4" poster="videos/chain_fullline.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Climb, gap jump, spin drop</b> Climbs a wall, jumps to the next roof, spins over the edge box and drops. <span class="src">From climb, jump and vault.</span></figcaption></figure>
+    <figure><video data-src="videos/chain_downdown.mp4" poster="videos/chain_downdown.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Non-stop climb down</b> Lowers to a ledge, turns around and grabs the next wall down. <span class="src">From climb.</span></figcaption></figure>
+    <figure><video data-src="videos/sk_jumpclimb.mp4" poster="videos/sk_jumpclimb.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Pit jump into a climb</b> Jumps a pit from a block, grabs the wall on the other side and climbs up. <span class="src">From jump and climb.</span></figcaption></figure>
+    <figure><video data-src="videos/sk_handdown.mp4" poster="videos/sk_handdown.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Release and re-catch</b> Hangs from an edge, lets go and catches a narrow ledge below. <span class="src">From climb.</span></figcaption></figure>
+    <figure><video data-src="videos/sk_gapspin.mp4" poster="videos/sk_gapspin.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Gap jump into a spin drop</b> Jumps a gap, then spins over the edge box and drops. <span class="src">From jump and vault.</span></figcaption></figure>
+    <figure><video data-src="videos/sk_spinroofgap.mp4" poster="videos/sk_spinroofgap.jpg" muted loop playsinline preload="none"></video>
+      <figcaption><b>Spin drop into a gap jump</b> Spins down to the next roof and jumps a gap right after landing. <span class="src">From vault and jump.</span></figcaption></figure>
+  </div>
+</section>
+
+<section id="terrain">
+  <p class="eyebrow out">Output</p>
+  <h2>Parkour on new terrain</h2>
+  <div class="prose">
+    <p>Given only a <strong>heightmap</strong> and a <strong>goal</strong> (red flag), a planner links the skills, including stairs built from the stair clip, and the tracker performs them in physics. <strong>None of these courses were used in training</strong>. The last clip uses a distilled policy that sees <strong>only a route</strong> (blue dots) and the heightmap.</p>
+  </div>
+  <div class="grid two">
+    <figure><video data-src="videos/f_st4205.mp4" poster="videos/f_st4205.jpg" muted loop playsinline preload="none"></video>
+      <figcaption>Up a flight of stairs, across the platform and down the other side. Contact forces shown.</figcaption></figure>
+    <figure><video data-src="videos/f_st4119.mp4" poster="videos/f_st4119.jpg" muted loop playsinline preload="none"></video>
+      <figcaption>Past a block and up a wide staircase to a goal on top. Contact forces shown.</figcaption></figure>
+    <figure><video data-src="videos/f_goal_6155.mp4" poster="videos/f_goal_6155.jpg" muted loop playsinline preload="none"></video>
+      <figcaption>Jumps to a high wall, climbs, drops onto the next wall and jumps a gap. Contact forces shown.</figcaption></figure>
+    <figure><video data-src="videos/goal_6036.mp4" poster="videos/goal_6036.jpg" muted loop playsinline preload="none"></video>
+      <figcaption>Climb, spin vault, step down, gap jump.</figcaption></figure>
+    <figure><video data-src="videos/goal_6019.mp4" poster="videos/goal_6019.jpg" muted loop playsinline preload="none"></video>
+      <figcaption>Jump to a wall, climb, then spin vaults on the way down.</figcaption></figure>
+    <figure><video data-src="videos/goal_3051.mp4" poster="videos/goal_3051.jpg" muted loop playsinline preload="none"></video>
+      <figcaption>Climb up, climb down, climb up again, gap jump.</figcaption></figure>
+    <figure><video data-src="videos/goal_mix4401.mp4" poster="videos/goal_mix4401.jpg" muted loop playsinline preload="none"></video>
+      <figcaption>Turns between walls, then up the stairs to a platform.</figcaption></figure>
+    <figure><video data-src="videos/f_x11_J2_8119.mp4" poster="videos/f_x11_J2_8119.jpg" muted loop playsinline preload="none"></video>
+      <figcaption>Route only, no planner: the policy decides on its own where to climb and when to plant the hands.</figcaption></figure>
+  </div>
+</section>
+
+<footer>Green: physics simulation (PhysX), rendered offline without smoothing. Grey: captured input clips, played back without physics. Force arrows use the recorded contact forces. The clips show successful episodes, from several checkpoints of the same project.</footer>
+</div>
+
+<script>
+(function () {
+  const vids = Array.from(document.querySelectorAll('video[data-src]'));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function load(v) { if (!v.src) { v.src = v.dataset.src; } }
+  if (!('IntersectionObserver' in window)) { vids.forEach(v => { load(v); if (!reduce) v.play().catch(() => {}); }); }
+  else {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        const v = e.target;
+        if (e.isIntersecting) { load(v); if (!reduce) v.play().catch(() => {}); }
+        else if (!v.paused) { v.pause(); }
+      });
+    }, { rootMargin: '200px 0px', threshold: 0.15 });
+    vids.forEach(v => io.observe(v));
+  }
+  vids.forEach(v => v.addEventListener('click', () => { load(v); v.paused ? v.play().catch(() => {}) : v.pause(); }));
+  // per-video download link
+  document.querySelectorAll('video').forEach(v => {
+    const src = v.dataset.src || v.getAttribute('src');
+    const a = document.createElement('a'); a.className = 'dl'; a.href = src; a.download = src.split('/').pop(); a.textContent = 'MP4';
+    const host = v.closest('figure') ? v.closest('figure').querySelector('figcaption') : v.parentElement.querySelector('p');
+    (host || v.parentElement).appendChild(a);
+  });
+  const t = document.querySelector('.teaser video');
+  if (t && reduce) { t.removeAttribute('autoplay'); t.pause(); t.controls = true; }
+})();
+</script>
+
+</body>
+</html>
