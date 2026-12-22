@@ -538,7 +538,8 @@ strong { font-weight: 600; }
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
 
-.pub__media .one img {
+.pub__media .one img,
+.pub__media .one video {
   width: 220px;
   max-width: 100%;
   height: auto;
